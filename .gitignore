@@ -1,0 +1,27 @@
+
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+
+# Generated Prisma client
+backend/generated/prisma/
+
+# AI coding assistant files
+backend/.agents/
+backend/.claude/
+backend/.windsurf/
+backend/skills-lock.json
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
