@@ -1,0 +1,32 @@
+
+description,category
+Swiggy food order,Food
+Zomato restaurant order,Food
+Dominos pizza,Food
+Cafe coffee purchase,Food
+Restaurant dinner,Food
+Uber ride,Transport
+Ola cab booking,Transport
+Metro card recharge,Transport
+Petrol pump payment,Transport
+Bus ticket,Transport
+Amazon shopping,Shopping
+Flipkart purchase,Shopping
+Myntra clothing order,Shopping
+Shopping mall purchase,Shopping
+Electronics purchase,Shopping
+Netflix subscription,Entertainment
+Spotify premium,Entertainment
+Movie theatre tickets,Entertainment
+Gaming subscription,Entertainment
+Concert ticket,Entertainment
+Electricity bill payment,Bills
+Water bill payment,Bills
+Internet broadband bill,Bills
+Mobile recharge,Bills
+Gas cylinder payment,Bills
+Monthly salary credit,Income
+Salary payment received,Income
+Freelance payment received,Income
+Bonus credited,Income
+Interest income received,Income

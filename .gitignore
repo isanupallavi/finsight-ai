@@ -25,3 +25,8 @@ backend/skills-lock.json
 # OS files
 .DS_Store
 Thumbs.db
+
+# Python environments and cache
+.venv/
+__pycache__/
+*.py[cod]
