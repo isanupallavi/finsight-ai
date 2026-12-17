@@ -49,3 +49,19 @@ export const updateTransaction = async (
   const response = await API.put(`/transactions/${id}`, transaction);
   return response.data;
 };
+
+export type CategoryPrediction = {
+  description: string;
+  predicted_category: string;
+};
+
+export const predictTransactionCategory = async (
+  description: string
+): Promise<CategoryPrediction> => {
+  const response = await API.post<CategoryPrediction>(
+    "/ai/predict-category",
+    { description }
+  );
+
+  return response.data;
+};

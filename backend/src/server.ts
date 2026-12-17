@@ -4,6 +4,7 @@ import express from "express";
 import cors from "cors";
 import { prisma } from "./lib/prisma.js";
 import { z } from "zod";
+import { predictTransactionCategory } from "./services/ai.service.js";
 
 const app = express();
 const PORT = 5000;
@@ -29,7 +30,23 @@ app.get("/api/transactions", async (_req, res) => {
 
     res.json(transactions);
   } catch (error) {
-    console.error("Error fetching transactions:", error);
+    const errorDetails: Record<string, unknown> = {
+      error,
+      message: error instanceof Error ? error.message : String(error),
+    };
+
+    if (error instanceof Error) {
+      errorDetails.name = error.name;
+      errorDetails.stack = error.stack;
+    }
+
+    if (typeof error === "object" && error !== null) {
+      if ("code" in error) errorDetails.code = error.code;
+      if ("meta" in error) errorDetails.meta = error.meta;
+      if ("cause" in error) errorDetails.cause = error.cause;
+    }
+
+    console.error("Error fetching transactions:", errorDetails);
     res.status(500).json({
       message: "Failed to fetch transactions",
     });
@@ -141,7 +158,34 @@ app.delete("/api/transactions/:id", async (req, res) => {
   }
 });
 
+const aiPredictionSchema = z.object({
+  description: z.string().trim().min(2).max(500),
+});
 
+app.post("/api/ai/predict-category", async (req, res) => {
+  const result = aiPredictionSchema.safeParse(req.body);
+
+  if (!result.success) {
+    return res.status(400).json({
+      message: "Invalid transaction description",
+      errors: result.error.flatten(),
+    });
+  }
+
+  try {
+    const prediction = await predictTransactionCategory(
+      result.data.description
+    );
+
+    return res.json(prediction);
+  } catch (error) {
+    console.error("AI prediction error:", error);
+
+    return res.status(503).json({
+      message: "AI service is currently unavailable",
+    });
+  }
+});
 app.listen(PORT, () => {
   console.log(`FinSight API running at http://localhost:${PORT}`);
 });

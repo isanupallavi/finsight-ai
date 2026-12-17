@@ -1,10 +1,12 @@
 
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import {
   getTransactions,
   createTransaction,
   updateTransaction,
   deleteTransaction,
+  predictTransactionCategory,
   type Transaction,
 } from "../services/transactionService";
 
@@ -21,6 +23,9 @@ function Transactions() {
   );
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+const [isPredicting, setIsPredicting] = useState(false);
+const [predictionStatus, setPredictionStatus] = useState("");
+const [categoryManuallyEdited, setCategoryManuallyEdited] = useState(false);
 
  const fetchTransactions = async () => {
   try {
@@ -38,7 +43,50 @@ function Transactions() {
     fetchTransactions();
   }, []);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+
+useEffect(() => {
+  const trimmedDescription = description.trim();
+
+  if (
+    editingId !== null ||
+    categoryManuallyEdited ||
+    trimmedDescription.length < 2
+  ) {
+    setPredictionStatus("");
+    return;
+  }
+
+  let cancelled = false;
+
+  const timer = setTimeout(async () => {
+    try {
+      setIsPredicting(true);
+      setPredictionStatus("Predicting category...");
+
+      const result = await predictTransactionCategory(trimmedDescription);
+
+      if (!cancelled) {
+        setCategory(result.predicted_category);
+        setPredictionStatus("AI suggested a category");
+      }
+    } catch (error) {
+      if (!cancelled) {
+        console.error("Category prediction failed:", error);
+        setPredictionStatus("AI prediction unavailable");
+      }
+    } finally {
+      if (!cancelled) {
+        setIsPredicting(false);
+      }
+    }
+  }, 600);
+
+  return () => {
+    cancelled = true;
+    clearTimeout(timer);
+  };
+}, [description, editingId, categoryManuallyEdited]);
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
 
@@ -76,6 +124,8 @@ try {
   setAmount("");
   setType("EXPENSE");
   setCategory("");
+  setCategoryManuallyEdited(false);
+setPredictionStatus("");
   setDate(new Date().toISOString().slice(0, 10));
 
   await fetchTransactions();
@@ -150,12 +200,22 @@ return (
           <option value="INCOME">Income</option>
         </select>
 
-        <input
-          type="text"
-          placeholder="Category"
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        />
+      <input
+  type="text"
+  placeholder="Category"
+  value={category}
+  onChange={(e) => {
+    setCategory(e.target.value);
+    setCategoryManuallyEdited(true);
+    setPredictionStatus("Category manually edited");
+  }}
+/>
+
+        {predictionStatus && (
+          <p className="prediction-status" aria-live="polite">
+            {isPredicting ? "..." : predictionStatus}
+          </p>
+        )}
 
         <input
           type="date"
@@ -180,6 +240,8 @@ return (
       setAmount("");
       setType("EXPENSE");
       setCategory("");
+      setCategoryManuallyEdited(false);
+setPredictionStatus("");
       setDate(new Date().toISOString().slice(0, 10));
       setError("");
     }}
