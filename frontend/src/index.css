@@ -1,4 +1,23 @@
 
+:root {
+  --color-navy: #11296B;
+  --color-yellow: #FFDB57;
+  --color-grey: #EDEDED;
+
+  --color-background: #EDEDED;
+  --color-surface: #FFFFFF;
+  --color-text: #17213A;
+  --color-muted: #687184;
+  --color-border: #D8DCE5;
+
+  --color-success: #27834B;
+  --color-danger: #C03939;
+
+  font-family: Inter, Arial, sans-serif;
+  color: var(--color-text);
+  background: var(--color-background);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -8,9 +27,17 @@ body {
   min-width: 320px;
   min-height: 100vh;
   font-family: Inter, Arial, sans-serif;
-  background: #0f172a;
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
 button {
-  font: inherit;
+  cursor: pointer;
 }

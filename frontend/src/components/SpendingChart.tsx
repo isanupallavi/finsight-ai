@@ -17,7 +17,7 @@ type SpendingChartProps = {
 }
 
 function SpendingChart({ transactions }: SpendingChartProps) {
-  // Generate the most recent six months
+  // Calculate income and expenses for the latest six months
   const spendingData = Array.from({ length: 6 }, (_, index) => {
     const date = new Date()
     date.setDate(1)
@@ -44,40 +44,81 @@ function SpendingChart({ transactions }: SpendingChartProps) {
       .reduce((sum, t) => sum + Number(t.amount), 0)
 
     return {
-      month: date.toLocaleDateString('en-IN', { month: 'short' }),
+      month: date.toLocaleDateString('en-IN', {
+        month: 'short',
+        year: '2-digit'
+      }),
       income,
       expenses
     }
   })
+
+  const formatCurrency = (value: number) =>
+    `₹${value.toLocaleString('en-IN')}`
 
   return (
     <div className="panel chart-panel">
       <h3>Income vs Expenses</h3>
 
       <ResponsiveContainer width="100%" height={300}>
-        <AreaChart data={spendingData}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+        <AreaChart
+          data={spendingData}
+          margin={{ top: 10, right: 15, left: 10, bottom: 0 }}
+        >
+          <CartesianGrid
+            strokeDasharray="3 3"
+            stroke="#D8DCE5"
+            vertical={false}
+          />
 
-          <XAxis dataKey="month" stroke="#94a3b8" />
-          <YAxis stroke="#94a3b8" />
+          <XAxis
+            dataKey="month"
+            stroke="#687184"
+            tick={{ fill: '#687184', fontSize: 12 }}
+            axisLine={{ stroke: '#D8DCE5' }}
+            tickLine={false}
+          />
 
-          <Tooltip />
+          <YAxis
+            stroke="#687184"
+            tick={{ fill: '#687184', fontSize: 12 }}
+            axisLine={false}
+            tickLine={false}
+            tickFormatter={formatCurrency}
+          />
+
+          <Tooltip
+            formatter={(value) => formatCurrency(Number(value))}
+            contentStyle={{
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #D8DCE5',
+              borderRadius: '10px',
+              color: '#17213A'
+            }}
+          />
+
           <Legend />
 
           <Area
             type="monotone"
             dataKey="income"
-            stroke="#818cf8"
-            fill="#818cf8"
-            fillOpacity={0.15}
+            name="Income"
+            stroke="#11296B"
+            fill="#11296B"
+            fillOpacity={0.12}
+            strokeWidth={2.5}
+            activeDot={{ r: 5 }}
           />
 
           <Area
             type="monotone"
             dataKey="expenses"
-            stroke="#34d399"
-            fill="#34d399"
-            fillOpacity={0.15}
+            name="Expenses"
+            stroke="#D4A900"
+            fill="#FFDB57"
+            fillOpacity={0.35}
+            strokeWidth={2.5}
+            activeDot={{ r: 5 }}
           />
         </AreaChart>
       </ResponsiveContainer>
